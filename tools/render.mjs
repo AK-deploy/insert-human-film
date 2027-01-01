@@ -31,12 +31,11 @@ async function worker(id) {
   const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
   page.on('pageerror', (e) => console.log(`[w${id} pageerror]`, e.message.slice(0, 400)));
   await page.goto(`${srv.url}/film/index.html`); await page.waitForFunction('!!window.film', null, { timeout: 180000 });
-  if (opt.release) { const tag = await page.evaluate(() => getComputedStyle(document.getElementById('tag')).display); if (tag !== 'none') { console.log('refusing: this build is marked not for release'); process.exit(3); } }
+  if (opt.release && (await page.evaluate(() => film.notForRelease))) { console.log('refusing: this build is marked not for release'); process.exit(3); }
   for (let p; (p = queue.shift()); ) {
     const { ff, done } = encoder(p);
     for (let f = p.a; f < p.b; f++) {
-      await page.evaluate(([t, s]) => film.draw(t, s), [(f + 0.5) / FPS, SAMPLES]);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 96 });
+      const buf = Buffer.from(await page.evaluate(([t, s]) => film.shot(t, s), [(f + 0.5) / FPS, SAMPLES]), 'base64');   // the page hands over the finished frame
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       drawn++;
     }

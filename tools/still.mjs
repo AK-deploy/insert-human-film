@@ -10,7 +10,7 @@ const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })
 p.on('pageerror', (e) => console.log('PAGE', e.message.slice(0, 600))); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.text().slice(0, 400)); });
 await p.goto(srv.url + '/film/index.html'); await p.waitForFunction(() => window.film, null, { timeout: 45000 });
 const names = [];
-for (const t of times) { const t0 = Date.now(); await p.evaluate(([t, s]) => film.draw(t, s), [t, samples]); const f = `out/st/${t.toFixed(2)}.jpg`; writeFileSync(f, await p.screenshot({ type: 'jpeg', quality: 90 })); names.push(f); process.stdout.write(`${t}:${Date.now() - t0}ms `); }
+for (const t of times) { const t0 = Date.now(); const f = `out/st/${t.toFixed(2)}.jpg`; writeFileSync(f, Buffer.from(await p.evaluate(([t, s]) => film.shot(t, s, 0.9), [t, samples]), 'base64')); names.push(f); process.stdout.write(`${t}:${Date.now() - t0}ms `); }
 await b.close(); srv.close();
 const cols = Math.min(3, names.length), rows = Math.ceil(names.length / cols);
 spawnSync('/opt/homebrew/bin/ffmpeg', ['-v', 'error', '-y', ...names.flatMap((n) => ['-i', n]), '-filter_complex', names.map((_, i) => `[${i}:v]scale=640:360[v${i}]`).join(';') + ';' + names.map((_, i) => `[v${i}]`).join('') + `xstack=inputs=${names.length}:layout=${names.map((_, i) => `${(i % cols) * 640}_${Math.floor(i / cols) * 360}`).join('|')}` + (names.length === 1 ? '' : ''), 'out/sheet.jpg'], { stdio: 'inherit' });

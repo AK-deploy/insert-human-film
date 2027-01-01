@@ -163,9 +163,24 @@ function cam(t) {
 }
 function pose(t) { cam(t); board.pose(t); rack.pose(t); pay.pose(t); props(t); }
 
-const cap = document.getElementById('cap'), tag = document.getElementById('tag');
-if (D.standin || D.local) { tag.style.display = 'block'; tag.textContent = D.standin ? 'STAND-IN DATA. NOT FOR RELEASE' : 'LOCAL RUN. NOT FOR RELEASE'; }
-function words(t) { const c = CAPTIONS.find(([a, b]) => t >= a && t < b); cap.style.display = c ? 'block' : 'none'; if (c) cap.innerHTML = c[2] + (c[3] ? `<small>${c[3]}</small>` : ''); }
+// ---- words: painted into the frame itself, over the picture, so a frame is one finished image
+const TAG = D.standin ? 'STAND-IN DATA. NOT FOR RELEASE' : D.local ? 'LOCAL RUN. NOT FOR RELEASE' : '';
+const sheet = document.createElement('canvas'); sheet.width = width; sheet.height = height; const pen = sheet.getContext('2d');
+const BIG = '700 58px "Atkinson Hyperlegible"', SMALL = '400 30px "Atkinson Hyperlegible"';
+function wrap(text, font, max) { pen.font = font; const out = []; let line = ''; for (const w of text.split(' ')) { const next = line ? line + ' ' + w : w; if (line && pen.measureText(next).width > max) { out.push(line); line = w; } else line = next; } if (line) out.push(line); return out; }
+function words(t) {
+  pen.textBaseline = 'alphabetic'; pen.textAlign = 'left';
+  const c = CAPTIONS.find(([a, b]) => t >= a && t < b);
+  if (c) {
+    const big = wrap(c[2], BIG, 1440), small = c[3] ? wrap(c[3], SMALL, 1440) : [];
+    pen.font = BIG; const wide = Math.max(...big.map((l) => pen.measureText(l).width), ...small.map((l) => { pen.font = SMALL; return pen.measureText(l).width; }));
+    const h = 18 + big.length * 65 + (small.length ? 8 + small.length * 36 : 0) + 20, x = 96, y = height - 84 - h;
+    pen.fillStyle = '#0b0d0c'; pen.fillRect(x, y, wide + 60, h);
+    pen.fillStyle = '#ffd23f'; pen.font = BIG; big.forEach((l, i) => pen.fillText(l, x + 30, y + 18 + i * 65 + 50));
+    pen.font = SMALL; pen.globalAlpha = 0.86; small.forEach((l, i) => pen.fillText(l, x + 30, y + 18 + big.length * 65 + 8 + i * 36 + 27)); pen.globalAlpha = 1;
+  }
+  if (TAG) { pen.font = '700 30px "Atkinson Hyperlegible"'; const w = pen.measureText(TAG).width + 38, x = width - 96 - w; pen.fillStyle = '#0b0d0c'; pen.fillRect(x, 72, w, 56); pen.fillStyle = '#ffd23f'; pen.fillRect(x + 3, 75, w - 6, 50); pen.fillStyle = '#0b0d0c'; pen.fillText(TAG, x + 19, 111); }
+}
 
 // The look: bright parts roll off by their brightest channel, so yellow stays yellow instead of turning green.
 const lens = makeLens({ renderer, scene, camera, width, height, finish: 'float m = max(c.r, max(c.g, c.b)); float a = .78; float r = m > a ? a + (1. - a) * (1. - exp(-(m - a) / (1. - a))) : m; c *= m > 0. ? r / m : 1.; vec2 q = v - .5; c *= 1. - dot(q, q) * .16;' });
@@ -186,8 +201,11 @@ const events = () => ({
 });
 window.film = {
   FPS, TOTAL, events,
+  notForRelease: !!TAG,
+  // one finished frame as JPEG (base64): the picture, then the words over it
+  shot(t, samples = 24, quality = 0.96) { film.draw(t, samples); pen.drawImage(renderer.domElement, 0, 0); words(t); return sheet.toDataURL('image/jpeg', quality).slice(23); },
   draw(t, samples = 24) {
-    screens(t); words(t); pose(t);
+    screens(t); pose(t);
     const sc = sun.shadow.camera; if (sc.right !== shadowHalf) { sc.left = -shadowHalf; sc.right = shadowHalf; sc.top = shadowHalf * 0.86; sc.bottom = -shadowHalf * 0.72; sc.updateProjectionMatrix(); }
     sun.target.position.set(look.x, 0, 0); sun.position.set(look.x - 8.5, 7.5, 3.2); sun.target.updateMatrixWorld();   // low and from the left, so shadows run long across the floor
     lens(t, { pose, focus: () => look, aperture, shutter: 1 / 60, lights: [{ light: sun, size: 0.9 }], samples });
