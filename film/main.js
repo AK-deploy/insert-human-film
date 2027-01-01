@@ -156,7 +156,7 @@ const look = new THREE.Vector3(); let aperture = 0.01, shadowHalf = 7;
 function cam(t) {
   let i = 0; while (i + 2 < KEYS.length && KEYS[i + 1].t <= t) i++;
   const a = KEYS[i], b = KEYS[i + 1], u = ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
-  const sway = [Math.sin(t * 0.41) * 0.012, Math.sin(t * 0.53 + 1) * 0.008, Math.cos(t * 0.37) * 0.012];   // it never quite stands still
+  const sway = [Math.sin(t * 0.47) * 0.022, Math.sin(t * 0.61 + 1) * 0.012, Math.cos(t * 0.43) * 0.022];   // it never quite stands still
   camera.position.set(mix(a.p[0], b.p[0], u) + sway[0], mix(a.p[1], b.p[1], u) + sway[1], mix(a.p[2], b.p[2], u) + sway[2]);
   look.set(mix(a.l[0], b.l[0], u), mix(a.l[1], b.l[1], u), mix(a.l[2], b.l[2], u));
   camera.fov = mix(a.fov, b.fov, u); camera.lookAt(look); aperture = mix(a.ap, b.ap, u); shadowHalf = mix(a.sh || 7, b.sh || 7, u);
