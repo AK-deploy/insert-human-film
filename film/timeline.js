@@ -33,7 +33,7 @@ export const CAPTIONS = [
   [52.8, 55.8, 'Makers file tiny games. People play them.'],
   [56.1, 60.0, 'Machines play them too.'],
   [60.3, 65.8, 'A game is paid for the gap between them.'],
-  [66.2, 70.7, 'A machine is paid for passing a game it had never seen. That game has fallen.'],
+  [66.2, 70.7, 'A machine is paid for passing a game it had never seen. The game then falls.'],
   [71.3, 76.0, 'One epoch of pay, as 100 coins.'],
   [76.3, 82.4, COINS.burn === 100 ? 'Nobody has played from a seat yet. So nothing is paid: all 100 burn.' : `What nobody earned is burned: ${COINS.burn} of 100.`],
   [83.3, 89.5, 'A play is only a list of taps. Anyone can replay it.'],
