@@ -164,7 +164,10 @@ function cam(t) {
 function pose(t) { cam(t); board.pose(t); rack.pose(t); pay.pose(t); props(t); }
 
 // ---- words: painted into the frame itself, over the picture, so a frame is one finished image
-const TAG = D.standin ? 'STAND-IN DATA. NOT FOR RELEASE' : D.local ? 'LOCAL RUN. NOT FOR RELEASE' : '';
+// A build from stand-in data is marked on every frame. So is one from a run that is not on chain, except in
+// the teaser (?teaser=1), which stops before the subnet is shown and so says nothing about the chain or about people.
+const TEASER = new URLSearchParams(location.search).has('teaser');
+const TAG = D.standin ? 'STAND-IN DATA. NOT FOR RELEASE' : D.local && !TEASER ? 'LOCAL RUN. NOT FOR RELEASE' : '';
 const sheet = document.createElement('canvas'); sheet.width = width; sheet.height = height; const pen = sheet.getContext('2d');
 const BIG = '700 58px "Atkinson Hyperlegible"', SMALL = '400 30px "Atkinson Hyperlegible"';
 function wrap(text, font, max) { pen.font = font; const out = []; let line = ''; for (const w of text.split(' ')) { const next = line ? line + ' ' + w : w; if (line && pen.measureText(next).width > max) { out.push(line); line = w; } else line = next; } if (line) out.push(line); return out; }

@@ -13,10 +13,12 @@ const { TOTAL } = await import('../film/timeline.bundle.js');
 const FPS = Number(opt.fps ?? 30), SAMPLES = Number(opt.samples ?? 24), N = Math.round(TOTAL * FPS), PIECE = 2 * FPS;
 const dir = `build/seg/${opt.tag ?? `s${SAMPLES}f${FPS}`}`; mkdirSync(dir, { recursive: true });
 const redo = String(opt.redo ?? '').split(',').filter(Boolean).map((r) => r.split('-').map(Number));
+const only = String(opt.only ?? '').split(',').filter(Boolean).map((r) => r.split('-').map(Number));     // --only=0-48,134-143: draw just these seconds, and do not join
 let pieces = [];
 for (let a = 0; a < N; a += PIECE) { const b = Math.min(N, a + PIECE), file = `${dir}/p-${String(a).padStart(5, '0')}.mp4`; pieces.push({ a, b, file, todo: opt.force || redo.some(([x, y]) => a / FPS < y && b / FPS > x) || !existsSync(file) }); }
 let mine = pieces;
 if (opt.part) { const [i, n] = String(opt.part).split('/').map(Number); mine = pieces.filter((_, k) => k % n === i - 1); }
+if (only.length) mine = pieces.filter((p) => only.some(([x, y]) => p.a / FPS < y && p.b / FPS > x));
 const queue = mine.filter((p) => p.todo);
 console.log(`${N} frames at ${FPS} fps, ${SAMPLES} samples; ${pieces.length} pieces, ${queue.length} to draw here`);
 const COLOUR = ['-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
@@ -30,7 +32,7 @@ async function worker(id) {
   const browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio', ...GPU] });
   const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
   page.on('pageerror', (e) => console.log(`[w${id} pageerror]`, e.message.slice(0, 400)));
-  await page.goto(`${srv.url}/film/index.html${process.env.SHADOW ? '?shadow=' + process.env.SHADOW : ''}`); await page.waitForFunction('!!window.film', null, { timeout: 180000 });
+  await page.goto(`${srv.url}/film/index.html?x=1${process.env.SHADOW ? '&shadow=' + process.env.SHADOW : ''}${opt.query ? '&' + opt.query : ''}`); await page.waitForFunction('!!window.film', null, { timeout: 180000 });
   if (opt.release && (await page.evaluate(() => film.notForRelease))) { console.log('refusing: this build is marked not for release'); process.exit(3); }
   for (let p; (p = queue.shift()); ) {
     const { ff, done } = encoder(p);
@@ -47,7 +49,7 @@ async function worker(id) {
 }
 await Promise.all(Array.from({ length: Math.min(Number(opt.workers ?? 2), Math.max(1, queue.length)) }, (_, i) => worker(i + 1)));
 srv.close();
-if (!opt.part) {
+if (!opt.part && !only.length) {
   const out = opt.out ?? 'build/video.mp4';
   writeFileSync(`${dir}/list.txt`, pieces.map((p) => `file '${p.file.split('/').pop()}'`).join('\n'));
   const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${dir}/list.txt`, '-c', 'copy', '-movflags', '+faststart', out], { stdio: 'inherit' });
