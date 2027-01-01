@@ -179,7 +179,7 @@ export function studio(scene, renderer) {
   const lamp = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
   lamp(14, 5, -6, 12, 8, '#fff6e0', 9); lamp(10, 3, 9, 9, 6, '#ffffff', 6); lamp(6, 9, -14, 5, -2, '#dfe9ff', 3); lamp(30, 30, 0, -10, 0, '#ffd23f', 0.9);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.03).texture; scene.environmentIntensity = 0.4;
-  const sun = new THREE.DirectionalLight('#fff3dc', 3.3); sun.position.set(-5, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0002;
+  const sun = new THREE.DirectionalLight('#fff3dc', 3.3); sun.position.set(-5, 9, 7); sun.castShadow = true; const size = Number(new URLSearchParams(location.search).get('shadow')) || 4096; sun.shadow.mapSize.set(size, size);   // ?shadow=2048 for machines that draw without a graphics card sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0002;
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6, bottom: -5, near: 1, far: 40 }); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target);
   const sky = new THREE.HemisphereLight('#fff7e6', '#ffcf3a', 0.6); scene.add(sky);
   return { sun, floor };

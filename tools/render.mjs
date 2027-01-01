@@ -30,7 +30,7 @@ async function worker(id) {
   const browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio', ...GPU] });
   const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
   page.on('pageerror', (e) => console.log(`[w${id} pageerror]`, e.message.slice(0, 400)));
-  await page.goto(`${srv.url}/film/index.html`); await page.waitForFunction('!!window.film', null, { timeout: 180000 });
+  await page.goto(`${srv.url}/film/index.html${process.env.SHADOW ? '?shadow=' + process.env.SHADOW : ''}`); await page.waitForFunction('!!window.film', null, { timeout: 180000 });
   if (opt.release && (await page.evaluate(() => film.notForRelease))) { console.log('refusing: this build is marked not for release'); process.exit(3); }
   for (let p; (p = queue.shift()); ) {
     const { ff, done } = encoder(p);

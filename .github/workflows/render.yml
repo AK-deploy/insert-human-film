@@ -69,6 +69,7 @@ jobs:
         working-directory: insert-human-film
         env:
           SOFT: '1'
+          SHADOW: '1024'      # with the light wandering across its own size, a smaller shadow map looks the same and draws a third faster here
         run: node tools/render.mjs --samples=${{ inputs.samples }} --part=${{ matrix.share }}/${{ inputs.parts }} --tag=ci --workers=2 ${{ inputs.release && '--release' || '' }}
       - uses: actions/upload-artifact@v4
         with:
