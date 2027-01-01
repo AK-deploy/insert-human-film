@@ -27,7 +27,7 @@ export const CAPTIONS = [
   [24.3, 29.6, 'Then the model that built this game played it, through a browser.'],
   [29.9, 35.3, `A round lasts ${MODEL.round.toFixed(0)} seconds.`],
   [35.6, 38.6, `One look and one tap took it ${MODEL.loop.toFixed(0)}.`, 'Claude Fable 5.2, screenshots in and clicks out: 7 to 13 seconds over six timed rounds'],
-  [38.8, 40.8, `Clock stopped, it passed ${MODEL.stopped[0]} of ${MODEL.stopped[1]}. Clock running, ${MODEL.running[0]} of ${MODEL.running[1]}.`],
+  [38.8, 40.8, `Clock stopped: ${MODEL.stopped[0]} of ${MODEL.stopped[1]}. Clock running: ${MODEL.running[0]} of ${MODEL.running[1]}.`],
   [41.1, 46.6, `Others measured the same gap: ${MODEL.paused}% paused, ${MODEL.live}% at game speed.`, 'Gym-Anything-RT, October 2026: the best model on 100 real-time minigames'],
   [47.2, 52.4, 'So this Bittensor subnet sets a new exam every 72 minutes.'],
   [52.8, 55.8, 'Makers file tiny games. People play them.'],

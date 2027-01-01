@@ -13,8 +13,9 @@ const mix = (a, b, u) => a + (b - a) * u;
 export function pointer() {
   const s = new THREE.Shape([[0, 0], [0, -1], [0.24, -0.78], [0.4, -1.16], [0.55, -1.1], [0.39, -0.72], [0.7, -0.72]].map(([x, y]) => new THREE.Vector2(x, y)));
   const g = new THREE.Group();
-  const red = W.mesh(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3 }), W.paint(W.RED, { rough: 0.3, clear: 0.9, env: 0.6 }));
-  const rim = W.mesh(new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }), W.paint(W.INK, { rough: 0.5 })); rim.scale.set(1.12, 1.08, 1); rim.position.set(-0.035, 0.04, 0.02);
+  // white with a black edge, like the arrow on any screen: it has to show against the red cabinets it passes
+  const red = W.mesh(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3 }), W.paint('#f4f1e6', { rough: 0.35, clear: 0.6, env: 0.5 }));
+  const rim = W.mesh(new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }), W.paint(W.INK, { rough: 0.5 })); rim.scale.set(1.2, 1.13, 1); rim.position.set(-0.055, 0.065, 0.02);
   g.add(rim, red); g.scale.setScalar(0.23); return g;
 }
 
