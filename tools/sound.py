@@ -130,7 +130,8 @@ def note(p, t, n, v, d): parts[p].append({'t': round(max(0, t + rng.normal(0, 0.
 CH = {'Em': (28, [52, 55, 59, 62]), 'C': (24, [48, 52, 55, 59]), 'G': (31, [50, 55, 59, 62]), 'D': (26, [50, 54, 57, 60]), 'Am': (33, [52, 57, 60, 64]), 'B': (35, [51, 54, 59, 63]), 'E': (28, [52, 56, 59, 64])}
 def riff(t, chord, v=1.0, busy=True):
     r = CH[chord][0] + (12 if CH[chord][0] < 28 else 0)
-    for e, dn, vel, d in ((0, 0, 104, 0.24), (1.5, 0, 62, 0.1), (3, 12, 88, 0.12), (4, 0, 98, 0.22), (5.5, 7, 82, 0.12), (7, 10, 86, 0.2)):
+    lead = 10 if chord in ('Em', 'Am', 'D') else 9         # the last note: a seventh under minor and dominant chords, a sixth under the major ones (a seventh there would rub against the guitar)
+    for e, dn, vel, d in ((0, 0, 104, 0.24), (1.5, 0, 62, 0.1), (3, 12, 88, 0.12), (4, 0, 98, 0.22), (5.5, 7, 82, 0.12), (7, lead, 86, 0.2)):
         if busy or e in (0, 4): note('bass', t + e * 0.25, r + dn, vel * v, d)
 def chops(t, chord, v=1.0):
     for e, vel in ((3, 72), (5, 44), (7, 66)):
