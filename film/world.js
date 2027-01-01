@@ -2,6 +2,7 @@
 // Everything is built once; main.js moves it as a function of time.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { FONT } from './crt.js';
 
 export const INK = '#0b0d0c', YEL = '#ffd23f', RED = '#e23a2e', PAPER = '#f3f0e4';
@@ -168,6 +169,16 @@ export function studio(scene, renderer) {
   FLOOR_R ||= grain(512, 205, 46, 11);
   const floorMat = new THREE.MeshStandardMaterial({ color: col(YEL), roughness: 0.82, roughnessMap: FLOOR_R }); floorMat.roughnessMap.repeat.set(30, 30);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(10, 0, 0); floor.receiveShadow = true; scene.add(floor);
+  // a polished floor: it shows a faint picture of whatever stands on it (?floor=0 leaves this out)
+  const shine = Number(new URLSearchParams(location.search).get('floor') ?? 0.2);
+  if (shine > 0) {
+    const mirror = new Reflector(new THREE.PlaneGeometry(120, 80), { textureWidth: 1920, textureHeight: 1080, clipBias: 0.002 });
+    mirror.rotation.x = -Math.PI / 2; mirror.position.set(10, 0.0015, 0);
+    mirror.material.transparent = true; mirror.material.depthWrite = false; mirror.material.uniforms.shine = { value: shine };
+    mirror.material.fragmentShader = mirror.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float shine;')
+      .replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );', 'gl_FragColor = vec4( base.rgb, shine );');
+    scene.add(mirror);
+  }
   // the wall curves up behind everything, like a photographer's sweep
   const sweep = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 120, 48, 1, true, Math.PI, Math.PI / 2), new THREE.MeshStandardMaterial({ color: col(YEL), roughness: 0.9, side: THREE.BackSide }));
   sweep.rotation.z = Math.PI / 2; sweep.position.set(10, 6, -7); sweep.receiveShadow = true; scene.add(sweep);
