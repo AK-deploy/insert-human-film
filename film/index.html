@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Insert Human, the film</title>
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/film/atkinson-700.woff2);font-weight:700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/film/atkinson-400.woff2);font-weight:400}
+@font-face{font-family:"JetBrains Mono";src:url(/film/mono-400.woff2);font-weight:400}
+@font-face{font-family:"JetBrains Mono";src:url(/film/mono-700.woff2);font-weight:700}
+html,body{margin:0;background:#000;overflow:hidden;width:1920px;height:1080px}
+canvas{display:block;width:1920px;height:1080px;position:absolute;left:0;top:0}
+#cap{position:absolute;left:96px;bottom:84px;max-width:1500px;font:700 58px/1.12 "Atkinson Hyperlegible",sans-serif;color:#ffd23f;background:#0b0d0c;padding:18px 30px 20px;display:none;letter-spacing:-.005em}
+#cap small{display:block;font:400 30px/1.2 "Atkinson Hyperlegible",sans-serif;margin-top:8px;opacity:.86}
+#tag{position:absolute;right:96px;top:72px;font:700 30px/1 "Atkinson Hyperlegible",sans-serif;color:#0b0d0c;background:#ffd23f;border:3px solid #0b0d0c;padding:10px 16px;display:none}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas><div id="cap"></div><div id="tag"></div>
+<script type="module" src="/film/bundle.js"></script>

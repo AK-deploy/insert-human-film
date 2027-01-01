@@ -1,0 +1,1 @@
+{"cmd":"node tools/recheck.mjs site/data/epoch.json site/pool","out":["epoch 10: 6 games, 3 machines, 0 plays replayed","same weights"]}

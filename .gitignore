@@ -1,0 +1,10 @@
+node_modules/
+build/
+out/
+film/bundle.js
+film/timeline.bundle.js
+film/sources.json
+film/data.json
+tools/play
+.DS_Store
+__pycache__/

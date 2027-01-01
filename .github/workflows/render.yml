@@ -1,0 +1,98 @@
+# Draws the film on many machines at once, with no graphics card, and joins the pieces.
+# The sound is made and added elsewhere (it needs sampled instruments this runner does not have).
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      epoch:
+        description: The stored epoch to take every number from (a file in data/)
+        default: standin-epoch.json
+      chain:
+        description: The chain snapshot that goes with it (a file in data/), or empty
+        default: ''
+      samples:
+        description: Renders averaged into one frame
+        default: '12'
+      parts:
+        description: How many machines share the work
+        default: '20'
+      only:
+        description: Draw only these shares, such as 1 or 1,7 (empty means all, then join)
+        default: ''
+      entry_ref:
+        description: Commit or branch of AK-deploy/insert-human whose games and console are filmed
+        default: main
+      release:
+        description: Refuse to draw if the data is marked not for release
+        type: boolean
+        default: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shares: ${{ steps.list.outputs.shares }}
+    steps:
+      - id: list
+        run: |
+          if [ -n "${{ inputs.only }}" ]; then echo "shares=[${{ inputs.only }}]" >> "$GITHUB_OUTPUT"
+          else echo "shares=[$(seq -s, 1 ${{ inputs.parts }})]" >> "$GITHUB_OUTPUT"; fi
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ${{ fromJSON(needs.plan.outputs.shares) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: insert-human-film
+      - uses: actions/checkout@v4
+        with:
+          repository: AK-deploy/insert-human
+          ref: ${{ inputs.entry_ref }}
+          path: insert-human
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        working-directory: insert-human-film
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright-core install --with-deps chromium
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Build the film page from the stored epoch
+        working-directory: insert-human-film
+        run: node tools/build.mjs "data/${{ inputs.epoch }}" ${{ inputs.chain != '' && format('data/{0}', inputs.chain) || '' }}
+      - name: Draw this share
+        working-directory: insert-human-film
+        env:
+          SOFT: '1'
+        run: node tools/render.mjs --samples=${{ inputs.samples }} --part=${{ matrix.share }}/${{ inputs.parts }} --tag=ci --workers=2 ${{ inputs.release && '--release' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pieces-${{ matrix.share }}
+          path: insert-human-film/build/seg/ci/*.mp4
+          retention-days: 7
+  join:
+    needs: draw
+    if: inputs.only == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pieces-*
+          path: pieces
+          merge-multiple: true
+      - name: Join
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          cd pieces && ls p-*.mp4 | sort | sed "s/.*/file '&'/" > list.txt && wc -l list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../video.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 ../video.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-video
+          path: video.mp4
+          retention-days: 14
