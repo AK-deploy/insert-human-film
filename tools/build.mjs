@@ -12,7 +12,7 @@ const e = JSON.parse(readFileSync(epochPath, 'utf8')), chain = existsSync(chainP
 const slim = { epoch: e.epoch, netuid: e.netuid, block: e.block, blockHash: e.blockHash, local: !!e.local, line: e.line, burn: e.burn, weights: e.weights, pots: e.pots,
   games: e.games.map((g) => ({ id: g.id, name: g.name, born: g.born, hash: g.hash, state: g.state, chance: g.chance, people: g.people, machines: g.machines, gap: g.gap, bits: g.bits, maker: g.maker, filedBlock: g.filedBlock,
     evalHash: ((e.filed && e.filed.games.find((x) => x.hash === g.hash)) || {}).evalHash || e.blockHash })),
-  standin: (e.rawPlays || []).some((p) => String(p.session).startsWith('standin')),
+  standin: (e.rawPlays || []).some((p) => String(p.session).startsWith('standin') || String(p.seat || '').startsWith('standin')),
   machines: e.machines.map((m) => ({ id: m.id, hash: m.hash, state: m.state, score: m.score, owner: m.owner, filedBlock: m.filedBlock })),
   luck: Object.fromEntries(e.games.map((g) => [g.id, e.input && e.input.blind[g.hash]])), chain: { netuid: chain.netuid, name: chain.name, block: chain.block, uids: chain.uids } };
 writeFileSync('film/data.json', JSON.stringify(slim));
